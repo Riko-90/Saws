@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>  Graduation  </title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(-45deg, #fdfbfb, #e6dee9, #fbc2eb, #a1c4fd);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #4a4a4a;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        .card-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 45px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(161, 196, 253, 0.4);
+            animation: fadeIn 2s ease-in-out;
+            min-width: 380px;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin: 0;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        #subtitle {
+            font-size: 1.4rem;
+            color: #5c5c5c;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        .live-countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px 20px;
+            border-radius: 20px;
+            min-width: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #764ba2;
+        }
+
+        .time-box p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6c6c6c;
+            font-weight: bold;
+        }
+
+        .play-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3);
+        }
+
+        .play-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(118, 75, 162, 0.5);
+        }
+
+        #start-countdown {
+            display: none;
+            font-size: 5rem;
+            font-weight: 900;
+            color: #764ba2;
+            margin-top: 20px;
+            animation: popIn 1s infinite;
+        }
+
+        #touching-msg {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+            animation: fadeUp 1.5s ease-out forwards;
+        }
+
+        .main-congrats {
+            font-size: 1.8rem;
+            color: #764ba2;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .msg-text {
+            font-size: 1.15rem;
+            color: #4a4a4a;
+            line-height: 1.8;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -40%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ملف الأغنية المحلي (تأكد من وجود mabrouk.mp3 في نفس المجلد) -->
+    <audio id="gradMusic" src="mabrouk.mp3/Albumaty.Com_hmwd_alkhdr_ya_hla_balhlm.mp3" preload="auto"></audio>
+
+    <div id="canvas-container"></div>
+
+    <div class="card-container">
+        <h1>ألف مبروك التخرج <br> يا سارة! 🎓</h1>
+        <h2 id="subtitle">فخورين بكِ وبكل ما أنجزتيه</h2>
+        
+        <div class="live-countdown" id="main-countdown">
+            <div class="time-box"><span id="days">00</span><p>يوم</p></div>
+            <div class="time-box"><span id="hours">00</span><p>ساعة</p></div>
+            <div class="time-box"><span id="minutes">00</span><p>دقيقة</p></div>
+            <div class="time-box"><span id="seconds">00</span><p>ثانية</p></div>
+        </div>
+        
+        <button class="play-btn" id="startBtn" onclick="startCelebrationTimer()">اضغطي للاحتفال 🎉</button>
+        
+        <div id="start-countdown">3</div>
+        
+        <!-- الرسالة المؤثرة -->
+        <div id="touching-msg">
+            <div class="main-congrats">✨ عيشي الفرحة، هذا يومك! ✨</div>
+            <div class="msg-text">
+                اليوم تحصدين ثمرة أيام من التعب والسهر. لم يكن الطريق سهلاً، لكنكِ أثبتِّ أنكِ قادرة على صنع المستحيل.<br>
+                نحن فخورون جداً بكل خطوة خطوتِها، وبكل طموح يكبر معكِ.<br>
+                هذه ليست سوى البداية لقصة نجاح عظيمة تليق بكِ.. تألقي دائماً!
+            </div>
+        </div>
+    </div>
+
+    <!-- استدعاء Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // إعداد الـ 3D (قبعات التخرج والشهادات)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+        directionalLight.position.set(5, 10, 5);
+        scene.add(directionalLight);
+
+        const floatingObjects = []; 
+
+        function createGradCap() {
+            const group = new THREE.Group();
+            const topGeo = new THREE.CylinderGeometry(1, 1, 0.05, 4);
+            const matDark = new THREE.MeshPhysicalMaterial({ color: 0x2c3e50, roughness: 0.8 });
+            const topMesh = new THREE.Mesh(topGeo, matDark);
+            topMesh.rotation.y = Math.PI / 4;
+            const baseGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.4, 32);
+            const baseMesh = new THREE.Mesh(baseGeo, matDark);
+            baseMesh.position.y = -0.2;
+            const tasselGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.8);
+            const matGold = new THREE.MeshPhysicalMaterial({ color: 0xf1c40f, roughness: 0.3, metalness: 0.8 });
+            const tassel = new THREE.Mesh(tasselGeo, matGold);
+            tassel.position.set(0.7, -0.2, 0.7);
+            tassel.rotation.x = Math.PI / 8;
+            tassel.rotation.z = -Math.PI / 8;
+            group.add(topMesh, baseMesh, tassel);
+            return group;
+        }
+
+        function createDiploma() {
+            const group = new THREE.Group();
+            const paperGeo = new THREE.CylinderGeometry(0.2, 0.2, 1.2, 32);
+            const matPaper = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5 });
+            const paper = new THREE.Mesh(paperGeo, matPaper);
+            paper.rotation.z = Math.PI / 2;
+            const ribbonGeo = new THREE.TorusGeometry(0.21, 0.05, 16, 50);
+            const matRibbon = new THREE.MeshPhysicalMaterial({ color: 0xe74c3c, roughness: 0.2 });
+            const ribbon = new THREE.Mesh(ribbonGeo, matRibbon);
+            group.add(paper, ribbon);
+            return group;
+        }
+
+        for(let i = 0; i < 6; i++) {
+            let cap = createGradCap();
+            cap.position.set((Math.random() - 0.5) * 15, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 5 - 2);
+            scene.add(cap);
+            floatingObjects.push(cap);
+            let diploma = createDiploma();
+            diploma.position.set((Math.random() - 0.5) * 15, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 5 - 2);
+            scene.add(diploma);
+            floatingObjects.push(diploma);
+        }
+
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 300;
+        const posArr = new Float32Array(particlesCount * 3);
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArr[i] = (Math.random() - 0.5) * 15;
+        }
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        const particlesMat = new THREE.PointsMaterial({ size: 0.05, color: 0x764ba2, transparent: true, opacity: 0.5 });
+        const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particlesMesh);
+
+        camera.position.z = 6;
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        let isCelebrating = false;
+        let time = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            floatingObjects.forEach((obj, index) => {
+                obj.rotation.x += (isCelebrating ? 0.02 : 0.005);
+                obj.rotation.y += (isCelebrating ? 0.02 : 0.005);
+                obj.position.y += Math.sin(time + index) * 0.01; 
+            });
+            particlesMesh.rotation.y += (isCelebrating ? 0.01 : 0.002);
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.02;
+            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // نظام العداد التنازلي للتخرج (8 يوليو 2026)
+        const graduationDate = new Date("July 8, 2026 00:00:00").getTime();
+        
+        const countdownInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const distance = graduationDate - now;
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                document.getElementById("main-countdown").innerHTML = "<h2 style='color:#764ba2; font-size: 2rem; font-weight:900;'>اليوم هو اليوم المنتظر! 🎓</h2>";
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? '0' + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? '0' + seconds : seconds;
+        }, 1000);
+
+        // تشغيل الاحتفال والأغنية
+        function startCelebrationTimer() {
+            const startBtn = document.getElementById('startBtn');
+            const startCountdownEl = document.getElementById('start-countdown');
+            const mainCountdown = document.getElementById('main-countdown');
+            const subtitle = document.getElementById('subtitle');
+            const touchingMsg = document.getElementById('touching-msg');
+            const music = document.getElementById('gradMusic'); // سحب ملف الأغنية
+
+            startBtn.style.display = 'none';
+            subtitle.style.display = 'none';
+            mainCountdown.style.display = 'none';
+            
+            startCountdownEl.style.display = 'block';
+
+            let count = 3;
+            startCountdownEl.innerText = count;
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    startCountdownEl.innerText = count;
+                    startCountdownEl.style.animation = 'none';
+                    void startCountdownEl.offsetWidth; 
+                    startCountdownEl.style.animation = 'popIn 1s infinite';
+                } else {
+                    clearInterval(timer);
+                    startCountdownEl.style.display = 'none';
+                    
+                    // تشغيل الأغنية بقوة الجافاسكريبت بعد انتهاء العد
+                    music.play().catch(error => {
+                        console.log("الرجاء التأكد من وجود ملف الأغنية mabrouk.mp3 في نفس المجلد", error);
+                        alert("لا يمكن تشغيل الصوت، تأكد من وجود ملف mabrouk.mp3 في نفس المجلد.");
+                    });
+
+                    touchingMsg.style.display = 'block';
+                    
+                    isCelebrating = true;
+                    particlesMat.color.setHex(0xffffff);
+                    particlesMat.size = 0.1;
+                }
+            }, 1000); 
+        }
+    </script>
+</body>
+</html>
